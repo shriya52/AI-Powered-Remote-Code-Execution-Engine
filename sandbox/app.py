@@ -1,1 +1,2 @@
-print("Hello from Docker Python Runner !")
+with open("/data/message.txt") as f:
+    print(f.read())
