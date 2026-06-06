@@ -104,3 +104,11 @@ users
 └── executions
 ├── logs
 └── results
+
+
+# Indexing Strategy
+
+jobs.user_id
+executions.job_id
+logs.execution_id
+results.execution_id

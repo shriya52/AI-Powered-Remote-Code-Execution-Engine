@@ -61,3 +61,14 @@ CREATE TABLE results (
         REFERENCES executions(id)
         ON DELETE CASCADE
 );
+CREATE INDEX idx_jobs_user_id
+ON jobs(user_id);
+
+CREATE INDEX idx_executions_job_id
+ON executions(job_id);
+
+CREATE INDEX idx_logs_execution_id
+ON logs(execution_id);
+
+CREATE INDEX idx_results_execution_id
+ON results(execution_id);
