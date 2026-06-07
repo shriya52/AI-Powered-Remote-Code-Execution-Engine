@@ -4,12 +4,46 @@ from backend.database import get_db
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 from slowapi.middleware import SlowAPIMiddleware
+import time
 
 app = FastAPI()
 limiter = Limiter(key_func=get_remote_address)
 
 app.state.limiter = limiter
 app.add_middleware(SlowAPIMiddleware)
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+
+    start_time = time.time()
+
+    print(f"Incoming Request: {request.method} {request.url.path}")
+
+    try:
+
+        response = await call_next(request)
+
+        process_time = time.time() - start_time
+
+        print(
+            f"Completed: {request.method} {request.url.path} "
+            f"Status={response.status_code} "
+            f"Time={process_time:.4f}s"
+        )
+
+        return response
+
+    except Exception as e:
+
+        process_time = time.time() - start_time
+
+        print(
+            f"ERROR: {request.method} {request.url.path} "
+            f"Exception={str(e)} "
+            f"Time={process_time:.4f}s"
+        )
+
+        raise
+
 
 
 from pydantic import BaseModel, Field
