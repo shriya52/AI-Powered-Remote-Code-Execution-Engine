@@ -5,6 +5,7 @@ from slowapi import Limiter
 from slowapi.util import get_remote_address
 from slowapi.middleware import SlowAPIMiddleware
 import time
+from worker.tasks import fake_job
 
 app = FastAPI()
 limiter = Limiter(key_func=get_remote_address)
@@ -89,4 +90,14 @@ def db_test(db = Depends(get_db)):
 
     return {
         "database": db
+    }
+
+@app.post("/run-job")
+def run_job():
+
+    task = fake_job.delay()
+
+    return {
+        "task_id": task.id,
+        "status": "queued"
     }
