@@ -1,13 +1,22 @@
-from fastapi import FastAPI, Depends
-from pydantic import BaseModel
+from fastapi import FastAPI, Depends, Request
+from pydantic import BaseModel,Field
 from backend.database import get_db
+from slowapi import Limiter
+from slowapi.util import get_remote_address
+from slowapi.middleware import SlowAPIMiddleware
 
 app = FastAPI()
+limiter = Limiter(key_func=get_remote_address)
 
+app.state.limiter = limiter
+app.add_middleware(SlowAPIMiddleware)
+
+
+from pydantic import BaseModel, Field
 
 class JobCreate(BaseModel):
-    language: str
-    source_code: str
+    language: str = Field(..., min_length=2, max_length=20)
+    source_code: str = Field(..., min_length=1)
 
 
 jobs = []
@@ -24,7 +33,8 @@ def health():
 
 
 @app.post("/jobs")
-def create_job(job: JobCreate):
+@limiter.limit("20/minute")
+def create_job(request: Request, job: JobCreate):
 
     jobs.append(job)
 
