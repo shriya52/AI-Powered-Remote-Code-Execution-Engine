@@ -3,7 +3,18 @@ import tempfile
 import os
 
 
-def execute_python(code):
+MAX_STDIN_SIZE = 1024 * 1024
+
+
+def execute_python(code, stdin_data=""):
+
+    if len(stdin_data.encode("utf-8")) > MAX_STDIN_SIZE:
+
+        return {
+            "stdout": "",
+            "stderr": "Input exceeds 1 MB limit",
+            "returncode": -1
+        }
 
     with tempfile.NamedTemporaryFile(
         delete=False,
@@ -19,6 +30,7 @@ def execute_python(code):
 
         result = subprocess.run(
             ["python", filename],
+            input=stdin_data,
             capture_output=True,
             text=True,
             timeout=5

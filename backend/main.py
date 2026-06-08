@@ -103,11 +103,15 @@ def run_job():
         "status": "queued"
     }
 
+class ExecuteRequest(BaseModel):
+
+    code: str
+    stdin: str = ""
+
 @app.post("/execute")
-def execute():
+def execute(request: ExecuteRequest):
 
-    code = """
-print("Hello from Executor")
-"""
-
-    return execute_python(code)
+    return execute_python(
+        request.code,
+        request.stdin
+    )
