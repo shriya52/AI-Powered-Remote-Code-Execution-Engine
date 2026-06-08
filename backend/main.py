@@ -6,7 +6,7 @@ from slowapi.util import get_remote_address
 from slowapi.middleware import SlowAPIMiddleware
 import time
 from worker.tasks import fake_job
-from backend.executor import execute_python
+from backend.executor import (execute_python , execute_javascript )
 
 app = FastAPI()
 limiter = Limiter(key_func=get_remote_address)
@@ -112,6 +112,14 @@ class ExecuteRequest(BaseModel):
 def execute(request: ExecuteRequest):
 
     return execute_python(
+        request.code,
+        request.stdin
+    )
+    
+@app.post("/execute-js")
+def execute_js(request: ExecuteRequest):
+
+    return execute_javascript(
         request.code,
         request.stdin
     )
