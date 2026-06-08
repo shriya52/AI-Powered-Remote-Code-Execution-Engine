@@ -6,6 +6,7 @@ from slowapi.util import get_remote_address
 from slowapi.middleware import SlowAPIMiddleware
 import time
 from worker.tasks import fake_job
+from backend.executor import execute_python
 
 app = FastAPI()
 limiter = Limiter(key_func=get_remote_address)
@@ -101,3 +102,12 @@ def run_job():
         "task_id": task.id,
         "status": "queued"
     }
+
+@app.post("/execute")
+def execute():
+
+    code = """
+print("Hello from Executor")
+"""
+
+    return execute_python(code)
