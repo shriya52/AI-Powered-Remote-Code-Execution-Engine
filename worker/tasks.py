@@ -1,5 +1,10 @@
 from worker.celery_app import celery_app
+from backend.redis_client import redis_client
+
 import time
+import json
+
+FAILED_QUEUE = "failed_jobs"
 
 
 @celery_app.task(
@@ -10,10 +15,28 @@ import time
 )
 def fake_job(self):
 
-    print("Job Started")
+    try:
 
-    time.sleep(5)
+        print("Job Started")
 
-    print("Job Finished")
+        time.sleep(5)
 
-    return "Completed"
+        raise Exception("Dead Letter Queue Test")
+
+        print("Job Finished")
+
+        return "Completed"
+
+    except Exception as e:
+
+        failed_job = {
+            "task_id": self.request.id,
+            "error": str(e)
+        }
+
+        redis_client.lpush(
+            FAILED_QUEUE,
+            json.dumps(failed_job)
+        )
+
+        raise
