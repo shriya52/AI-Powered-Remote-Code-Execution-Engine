@@ -21,7 +21,7 @@ def fake_job(self):
 
         time.sleep(5)
 
-        raise Exception("Dead Letter Queue Test")
+        #raise Exception("Dead Letter Queue Test")
 
         print("Job Finished")
 
