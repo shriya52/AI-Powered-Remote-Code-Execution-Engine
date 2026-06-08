@@ -5,6 +5,22 @@ import os
 
 MAX_STDIN_SIZE = 1024 * 1024
 
+MAX_STDOUT_SIZE = 10000
+MAX_STDERR_SIZE = 10000
+MAX_TOTAL_LOG_SIZE = 20000
+
+
+def truncate_output(output, limit):
+
+    if len(output) > limit:
+
+        return (
+            output[:limit],
+            True
+        )
+
+    return output, False
+
 
 def execute_python(code, stdin_data=""):
 
@@ -36,10 +52,30 @@ def execute_python(code, stdin_data=""):
             timeout=5
         )
 
+        stdout, stdout_truncated = truncate_output(
+            result.stdout,
+            MAX_STDOUT_SIZE
+        )
+
+        stderr, stderr_truncated = truncate_output(
+            result.stderr,
+            MAX_STDERR_SIZE
+        )
+
+        if len(stdout) + len(stderr) > MAX_TOTAL_LOG_SIZE:
+
+            remaining = MAX_TOTAL_LOG_SIZE - len(stdout)
+
+            stderr = stderr[:remaining]
+
+            stderr_truncated = True
+
         return {
-            "stdout": result.stdout,
-            "stderr": result.stderr,
-            "returncode": result.returncode
+            "stdout": stdout,
+            "stderr": stderr,
+            "returncode": result.returncode,
+            "stdout_truncated": stdout_truncated,
+            "stderr_truncated": stderr_truncated
         }
 
     except subprocess.TimeoutExpired:
@@ -53,6 +89,7 @@ def execute_python(code, stdin_data=""):
     finally:
 
         os.remove(filename)
+
 
 def execute_javascript(code, stdin_data=""):
 
@@ -84,10 +121,30 @@ def execute_javascript(code, stdin_data=""):
             timeout=5
         )
 
+        stdout, stdout_truncated = truncate_output(
+            result.stdout,
+            MAX_STDOUT_SIZE
+        )
+
+        stderr, stderr_truncated = truncate_output(
+            result.stderr,
+            MAX_STDERR_SIZE
+        )
+
+        if len(stdout) + len(stderr) > MAX_TOTAL_LOG_SIZE:
+
+            remaining = MAX_TOTAL_LOG_SIZE - len(stdout)
+
+            stderr = stderr[:remaining]
+
+            stderr_truncated = True
+
         return {
-            "stdout": result.stdout,
-            "stderr": result.stderr,
-            "returncode": result.returncode
+            "stdout": stdout,
+            "stderr": stderr,
+            "returncode": result.returncode,
+            "stdout_truncated": stdout_truncated,
+            "stderr_truncated": stderr_truncated
         }
 
     except subprocess.TimeoutExpired:
