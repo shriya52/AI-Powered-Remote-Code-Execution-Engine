@@ -7,9 +7,30 @@ from slowapi.middleware import SlowAPIMiddleware
 import time
 from worker.tasks import fake_job
 from backend.executor import (execute_python , execute_javascript )
+from backend.cleanup import cleanup_temp_files
+from backend.cleanup_scheduler import periodic_cleanup
+import threading
 
 app = FastAPI()
 limiter = Limiter(key_func=get_remote_address)
+
+
+@app.on_event("startup")
+def startup_cleanup():
+
+    removed = cleanup_temp_files()
+
+    print(
+        f"Startup cleanup removed {removed} stale files"
+    )
+
+    thread = threading.Thread(
+        target=periodic_cleanup,
+        daemon=True
+    )
+
+    thread.start()
+
 
 app.state.limiter = limiter
 app.add_middleware(SlowAPIMiddleware)
@@ -123,3 +144,12 @@ def execute_js(request: ExecuteRequest):
         request.code,
         request.stdin
     )
+
+@app.post("/cleanup")
+def cleanup():
+
+    removed = cleanup_temp_files()
+
+    return {
+        "removed_files": removed
+    }
