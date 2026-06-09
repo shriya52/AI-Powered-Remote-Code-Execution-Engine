@@ -1,23 +1,34 @@
+"use client";
+
+import Editor from "@monaco-editor/react";
+
 export default function EditorPage() {
   return (
-    <div>
+    <div className="max-w-7xl mx-auto">
       <h1 className="text-4xl font-bold mb-6">
         Code Editor
       </h1>
 
-      <textarea
-        className="
-          w-full
-          h-96
-          border
-          border-gray-600
-          rounded-lg
-          p-4
-          bg-black
-          text-white
-        "
-        placeholder="Write code here..."
-      />
+      <div className="border border-gray-700 rounded-lg overflow-hidden">
+        <Editor
+          height="600px"
+          defaultLanguage="python"
+          defaultValue={`print("Hello Shriya")
+
+for i in range(5):
+    print(i)
+`}
+          theme="vs-dark"
+          options={{
+            minimap: {
+              enabled: false,
+            },
+            fontSize: 16,
+            automaticLayout: true,
+            wordWrap: "on",
+          }}
+        />
+      </div>
     </div>
   );
 }
