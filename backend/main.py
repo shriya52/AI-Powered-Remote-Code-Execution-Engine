@@ -10,8 +10,18 @@ from backend.executor import (execute_python , execute_javascript )
 from backend.cleanup import cleanup_temp_files
 from backend.cleanup_scheduler import periodic_cleanup
 import threading
+from fastapi.middleware.cors import CORSMiddleware
+
 
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 limiter = Limiter(key_func=get_remote_address)
 
 
