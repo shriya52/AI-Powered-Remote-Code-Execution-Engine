@@ -1,4 +1,4 @@
-import threading
+
 import time
 
 from backend.cleanup import cleanup_temp_files

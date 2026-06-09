@@ -17,8 +17,12 @@ def cleanup_temp_files():
     for filename in os.listdir(temp_dir):
 
         if not (
-            filename.endswith(".py")
-            or filename.endswith(".js")
+            filename.startswith("executor_")
+            and
+            (
+                filename.endswith(".py")
+                or filename.endswith(".js")
+            )
         ):
             continue
 

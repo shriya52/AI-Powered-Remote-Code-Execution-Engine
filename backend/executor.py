@@ -34,7 +34,8 @@ def execute_python(code, stdin_data=""):
 
     with tempfile.NamedTemporaryFile(
         delete=False,
-        suffix=".py",
+        prefix="executor_",
+        suffix=".js",
         mode="w"
     ) as temp:
 
@@ -103,6 +104,7 @@ def execute_javascript(code, stdin_data=""):
 
     with tempfile.NamedTemporaryFile(
         delete=False,
+        prefix="executor_",
         suffix=".js",
         mode="w"
     ) as temp:

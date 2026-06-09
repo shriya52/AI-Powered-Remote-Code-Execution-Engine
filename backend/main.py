@@ -68,9 +68,6 @@ async def log_requests(request: Request, call_next):
         raise
 
 
-
-from pydantic import BaseModel, Field
-
 class JobCreate(BaseModel):
     language: str = Field(..., min_length=2, max_length=20)
     source_code: str = Field(..., min_length=1)

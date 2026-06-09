@@ -1,9 +1,9 @@
-from sqlalchemy.orm import declaritives_base
+from sqlalchemy.orm import declaratives_base
 from sqlalchemy.orm import relationship
 
-from sqlalchemy import (Column, Integer, String, ForeignKey,text)
+from sqlalchemy import (Column, Integer, String, ForeignKey,Text)
 
-base = declaritives_base()
+Base = declaratives_base()
 
 class User(Base):
     __tablename__ = 'users'
