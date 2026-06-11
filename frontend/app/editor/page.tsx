@@ -4,6 +4,13 @@ import { useState } from "react";
 import Editor from "@monaco-editor/react";
 
 export default function EditorPage() {
+
+  const [language, setLanguage] =
+    useState("python");
+
+  const [status, setStatus] =
+    useState("");
+
   const [code, setCode] = useState(
 `print("Hello Shriya")
 
@@ -12,12 +19,28 @@ for i in range(5):
 `
   );
 
-  const [output, setOutput] = useState("");
+  const [output, setOutput] =
+    useState("");
 
   async function runCode() {
+
     try {
+
+      setStatus("Queued");
+
+      await new Promise(resolve =>
+        setTimeout(resolve, 1000)
+      );
+
+      setStatus("Running");
+
+      const endpoint =
+        language === "python"
+          ? "http://localhost:8000/execute"
+          : "http://localhost:8000/execute-js";
+
       const response = await fetch(
-        "http://localhost:8000/execute",
+        endpoint,
         {
           method: "POST",
           headers: {
@@ -32,6 +55,8 @@ for i in range(5):
 
       const data = await response.json();
 
+      setStatus("Completed");
+
       setOutput(
         data.stdout ||
         data.stderr ||
@@ -40,6 +65,8 @@ for i in range(5):
 
     } catch (error) {
 
+      setStatus("Failed");
+
       setOutput(
         "Failed to connect to backend"
       );
@@ -47,11 +74,41 @@ for i in range(5):
   }
 
   return (
+
     <div className="max-w-7xl mx-auto">
 
       <h1 className="text-4xl font-bold mb-6">
         Code Editor
       </h1>
+
+      <div className="mb-4">
+
+        <label className="mr-3">
+          Language:
+        </label>
+
+        <select
+          value={language}
+          onChange={(e) =>
+            setLanguage(e.target.value)
+          }
+          className="
+            bg-gray-800
+            p-2
+            rounded
+          "
+        >
+          <option value="python">
+            Python
+          </option>
+
+          <option value="javascript">
+            JavaScript
+          </option>
+
+        </select>
+
+      </div>
 
       <button
         onClick={runCode}
@@ -66,11 +123,30 @@ for i in range(5):
         Run Code
       </button>
 
-      <div className="border border-gray-700 rounded-lg overflow-hidden">
+      <div className="mb-4">
+
+        <span className="font-bold">
+          Status:
+        </span>{" "}
+
+        {status}
+
+      </div>
+
+      <div className="
+        border
+        border-gray-700
+        rounded-lg
+        overflow-hidden
+      ">
 
         <Editor
           height="500px"
-          language="python"
+          language={
+            language === "python"
+              ? "python"
+              : "javascript"
+          }
           theme="vs-dark"
           value={code}
           onChange={(value) =>
@@ -82,21 +158,34 @@ for i in range(5):
 
       <div
         className="
-          mt-6
-          bg-gray-900
-          p-4
-          rounded-lg
-        "
+        mt-6
+        bg-gray-900
+        p-4
+        rounded-lg
+      "
       >
 
-        <h2 className="font-bold mb-2">
-          Output
-        </h2>
+      <h2 className="font-bold mb-2">
+       Output
+      </h2>
 
-        <pre>{output}</pre>
+      <pre>{output}</pre>
 
-      </div>
+      <div className="mt-4">
+
+      <h2 className="font-bold">
+        Execution Details
+       </h2>
+
+      <p>Language: {language}</p>
+
+      <p>Status: {status}</p>
 
     </div>
+
+  </div>
+
+  </div>
+
   );
 }
