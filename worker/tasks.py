@@ -25,10 +25,6 @@ def fake_job(self):
             "queued"
         )
 
-        publish_message(
-            "job_updates",
-            "queued"
-        )
 
         time.sleep(5)
 

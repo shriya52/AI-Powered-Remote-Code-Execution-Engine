@@ -13,6 +13,7 @@ import threading
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import WebSocket
 import asyncio
+import redis
 
 
 
@@ -169,10 +170,24 @@ async def websocket_endpoint(websocket: WebSocket):
 
     await websocket.accept()
 
+    redis_client = redis.Redis(
+        host="redis",
+        port=6379,
+        decode_responses=True
+    )
+
+    pubsub = redis_client.pubsub()
+
+    pubsub.subscribe("job_updates")
+
     while True:
 
-        await websocket.send_text(
-            "Connected!"
-        )
+        message = pubsub.get_message()
 
-        await asyncio.sleep(5)
+        if message and message["type"] == "message":
+
+            await websocket.send_text(
+                message["data"]
+            )
+
+        await asyncio.sleep(0.1)
