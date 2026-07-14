@@ -24,13 +24,37 @@ def fake_job(self):
             "job_updates",
             json.dumps({
                 "status": "queued"
-     })
+            })
         )
 
+        time.sleep(1)
 
-        time.sleep(5)
+        publish_message(
+            "job_updates",
+            json.dumps({
+                "status": "preparing sandbox"
+            })
+        )
 
-        #raise Exception("Dead Letter Queue Test")
+        time.sleep(1)
+
+        publish_message(
+            "job_updates",
+            json.dumps({
+                "status": "running"
+            })
+        )
+
+        time.sleep(2)
+
+        publish_message(
+            "job_updates",
+            json.dumps({
+                "status": "collecting output"
+            })
+        )
+
+        time.sleep(1)
 
         print("Job Finished")
 
