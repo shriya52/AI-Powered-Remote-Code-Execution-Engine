@@ -11,6 +11,9 @@ from backend.cleanup import cleanup_temp_files
 from backend.cleanup_scheduler import periodic_cleanup
 import threading
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi import WebSocket
+import asyncio
+
 
 
 app = FastAPI()
@@ -160,3 +163,16 @@ def cleanup():
     return {
         "removed_files": removed
     }
+
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+
+    await websocket.accept()
+
+    while True:
+
+        await websocket.send_text(
+            "Connected!"
+        )
+
+        await asyncio.sleep(5)

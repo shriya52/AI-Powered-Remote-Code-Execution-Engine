@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Editor from "@monaco-editor/react";
+import { useEffect } from "react";
 
 export default function EditorPage() {
 
@@ -21,6 +22,26 @@ for i in range(5):
 
   const [output, setOutput] =
     useState("");
+
+  useEffect(() => {
+
+    const socket = new WebSocket(
+      "ws://localhost:8000/ws"
+    );
+
+    socket.onmessage = (event) => {
+
+      console.log(event.data);
+
+    };
+
+    return () => {
+
+      socket.close();
+
+    };
+
+  }, []);
 
   async function runCode() {
 
