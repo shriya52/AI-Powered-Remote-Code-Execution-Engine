@@ -25,23 +25,45 @@ for i in range(5):
 
   useEffect(() => {
 
-    const socket = new WebSocket(
-      "ws://localhost:8000/ws"
-    );
+    let socket: WebSocket;
 
-    socket.onmessage = (event) => {
+    function connect() {
 
-      console.log(event.data);
+      socket = new WebSocket(
+        "ws://localhost:8000/ws"
+      );
 
-    };
+      socket.onmessage = (event) => {
 
-    return () => {
+        console.log(event.data);
 
-      socket.close();
+      };
 
-    };
+      socket.onclose = () => {
 
-  }, []);
+        console.log("Disconnected");
+
+        setTimeout(() => {
+
+          console.log("Reconnecting...");
+
+          connect();
+
+        }, 3000);
+
+      };
+
+    }
+
+  connect();
+
+  return () => {
+
+    socket?.close();
+
+  };
+
+}, []);
 
   async function runCode() {
 
