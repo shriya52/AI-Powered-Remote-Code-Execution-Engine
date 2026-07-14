@@ -22,7 +22,9 @@ def fake_job(self):
 
         publish_message(
             "job_updates",
-            "queued"
+            json.dumps({
+                "status": "queued"
+     })
         )
 
 
@@ -34,7 +36,9 @@ def fake_job(self):
 
         publish_message(
             "job_updates",
-            "completed"
+            json.dumps({
+                "status": "completed"
+            })
         )
 
         return "Completed"

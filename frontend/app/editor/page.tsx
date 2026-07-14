@@ -36,7 +36,8 @@ for i in range(5):
       socket.onmessage = (event) => {
 
         console.log(event.data);
-        setStatus(event.data);
+        const data = JSON.parse(event.data);
+        setStatus(data.status);
 
       };
 
