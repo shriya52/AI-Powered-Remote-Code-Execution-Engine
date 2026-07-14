@@ -1,5 +1,6 @@
 from worker.celery_app import celery_app
 from backend.redis_client import redis_client
+from backend.pubsub import publish_message
 
 import time
 import json
@@ -19,11 +20,26 @@ def fake_job(self):
 
         print("Job Started")
 
+        publish_message(
+            "job_updates",
+            "queued"
+        )
+
+        publish_message(
+            "job_updates",
+            "queued"
+        )
+
         time.sleep(5)
 
         #raise Exception("Dead Letter Queue Test")
 
         print("Job Finished")
+
+        publish_message(
+            "job_updates",
+            "completed"
+        )
 
         return "Completed"
 
