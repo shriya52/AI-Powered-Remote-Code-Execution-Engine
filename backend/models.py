@@ -1,17 +1,41 @@
-from sqlalchemy.orm import declaratives_base
+from sqlalchemy.orm import declarative_base
 from sqlalchemy.orm import relationship
 
 from sqlalchemy import (Column, Integer, String, ForeignKey,Text)
 
-Base = declaratives_base()
+
+
+Base = declarative_base()
 
 class User(Base):
-    __tablename__ = 'users'
+    __tablename__ = "users"
 
-    id = Column(Integer, primary_key=True)
-    username = Column(String(100),unique=True,nullable=False)
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    username = Column(
+        String(100),
+        unique=True,
+        index=True,
+        nullable=False
+    )
+
+    email = Column(
+        String,
+        unique=True,
+        index=True,
+        nullable=False
+    )
+
+    hashed_password = Column(
+        String,
+        nullable=False
+    )
+
     jobs = relationship("Job")
-    
 
 class Job(Base):
     __tablename__="jobs" 
@@ -32,3 +56,4 @@ class Execution(Base):
     job_id = Column(Integer, ForeignKey('jobs.id'))
     container_id = Column(String(100))
     job = relationship("Job")
+

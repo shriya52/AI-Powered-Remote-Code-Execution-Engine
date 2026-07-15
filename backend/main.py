@@ -14,6 +14,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi import WebSocket
 import asyncio
 import redis
+from backend.models import User
+from backend.auth import (
+    hash_password,
+    verify_password,
+    create_access_token,
+    verify_token
+)
+from fastapi import Header
 
 
 
@@ -139,6 +147,107 @@ class ExecuteRequest(BaseModel):
 
     code: str
     stdin: str = ""
+class RegisterRequest(BaseModel):
+
+    username: str
+
+    email: str
+
+    password: str
+class LoginRequest(BaseModel):
+
+    username: str
+
+    password: str
+
+@app.post("/register")
+def register(
+    user: RegisterRequest,
+    db=Depends(get_db)
+):
+
+
+    hashed = hash_password(
+        user.password
+    )
+
+    new_user = User(
+        username=user.username,
+        email=user.email,
+        hashed_password=hashed
+    )
+
+    db.add(new_user)
+
+    db.commit()
+
+    db.refresh(new_user)
+
+    return {
+        "id": new_user.id,
+        "username": new_user.username,
+        "email": new_user.email
+    }
+
+@app.post("/login")
+def login(
+    credentials: LoginRequest,
+    db=Depends(get_db)
+):
+
+    user = db.query(User).filter(
+        User.username == credentials.username
+    ).first()
+
+    if not user:
+
+        return {
+            "error": "Invalid username or password"
+        }
+
+    if not verify_password(
+        credentials.password,
+        user.hashed_password
+    ):
+
+        return {
+            "error": "Invalid username or password"
+        }
+
+    token = create_access_token(
+        {
+            "sub": user.username
+        }
+    )
+
+    return {
+        "access_token": token,
+        "token_type": "bearer"
+    }
+
+@app.post("/logout")
+def logout():
+
+    return {
+        "message": "Logout successful. Delete the token on the client."
+    }
+
+@app.get("/profile")
+def profile(
+    authorization: str = Header(...)
+):
+
+    token = authorization.replace(
+        "Bearer ",
+        ""
+    )
+
+    payload = verify_token(token)
+
+    return {
+        "message": "Authenticated",
+        "user": payload
+    }
 
 @app.post("/execute")
 def execute(request: ExecuteRequest):
