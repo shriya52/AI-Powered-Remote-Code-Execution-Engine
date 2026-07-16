@@ -22,6 +22,8 @@ from backend.auth import (
     verify_token
 )
 from fastapi import Header
+from backend.models import Base
+from backend.database import engine
 
 
 
@@ -39,6 +41,8 @@ limiter = Limiter(key_func=get_remote_address)
 
 @app.on_event("startup")
 def startup_cleanup():
+
+    Base.metadata.create_all(bind=engine)
 
     removed = cleanup_temp_files()
 
@@ -247,6 +251,62 @@ def profile(
     return {
         "message": "Authenticated",
         "user": payload
+    }
+
+@app.get("/dashboard")
+def dashboard(
+    authorization: str = Header(...),
+    db=Depends(get_db)
+):
+
+    token = authorization.replace(
+        "Bearer ",
+        ""
+    )
+
+    payload = verify_token(token)
+
+    user = db.query(User).filter(
+        User.username == payload["sub"]
+    ).first()
+
+    return {
+        "username": user.username,
+        "email": user.email,
+        "total_jobs": len(user.jobs)
+    }
+
+@app.get("/history")
+def history(
+    authorization: str = Header(...),
+    db=Depends(get_db)
+):
+
+    token = authorization.replace(
+        "Bearer ",
+        ""
+    )
+
+    payload = verify_token(token)
+
+    user = db.query(User).filter(
+        User.username == payload["sub"]
+    ).first()
+
+    history = []
+
+    for job in user.jobs:
+
+        history.append(
+            {
+                "job_id": job.id,
+                "language": job.language,
+                "source_code": job.source_code
+            }
+        )
+
+    return {
+        "history": history
     }
 
 @app.post("/execute")

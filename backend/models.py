@@ -35,7 +35,10 @@ class User(Base):
         nullable=False
     )
 
-    jobs = relationship("Job")
+    jobs = relationship(
+        "Job",
+        back_populates="user"
+    )
 
 class Job(Base):
     __tablename__="jobs" 
@@ -46,14 +49,31 @@ class Job(Base):
 
     source_code = Column(Text)
 
-    user = relationship("User")
+    user = relationship(
+        "User",
+        back_populates="jobs"
+    )
+    executions = relationship(
+        "Execution",
+        back_populates="job"
+    )
 
 
 
 class Execution(Base):
     __tablename__ = "executions"
-    id = Column(Integer, primary_key=True)
-    job_id = Column(Integer, ForeignKey('jobs.id'))
-    container_id = Column(String(100))
-    job = relationship("Job")
 
+    id = Column(Integer, primary_key=True)
+
+    job_id = Column(Integer, ForeignKey("jobs.id"))
+
+    container_id = Column(String(100))
+
+    status = Column(String(50))
+
+    output = Column(Text)
+
+    job = relationship(
+        "Job",
+        back_populates="executions"
+    )
