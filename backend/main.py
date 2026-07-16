@@ -173,6 +173,12 @@ class AIExplainRequest(BaseModel):
 
     error: str
 
+class AIReviewRequest(BaseModel):
+
+    code: str
+
+    language: str
+
 @app.post("/register")
 def register(
     user: RegisterRequest,
@@ -331,6 +337,17 @@ def explain_error(
         request.error
     )
 
+@app.post("/ai/review")
+def review_code(
+    request: AIReviewRequest
+):
+
+    ai = get_ai_provider()
+
+    return ai.review_code(
+        request.code,
+        request.language
+    )
 
     
 @app.post("/execute")
@@ -359,13 +376,30 @@ def execute(request: ExecuteRequest):
 
             ai_analysis = {
                 "available": False,
-                "message": "AI analysis unavailable.",
-                "reason": "An error occurred while analyzing the error."
+                "message": "AI analysis unavailable."
             }
 
     result["ai_analysis"] = ai_analysis
 
     return result
+
+@app.post("/execute-js")
+def execute_js(request: ExecuteRequest):
+
+    return execute_javascript(
+        request.code,
+        request.stdin
+    )
+
+
+@app.post("/cleanup")
+def cleanup():
+
+    removed = cleanup_temp_files()
+
+    return {
+        "removed_files": removed
+    }
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):

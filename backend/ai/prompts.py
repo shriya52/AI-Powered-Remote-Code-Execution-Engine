@@ -49,26 +49,33 @@ Suggested Fix:
 """
 
 
+
 CODE_REVIEW_PROMPT = """
-You are an expert code reviewer.
+You are an expert software engineer.
 
 Review the following source code.
+
+Programming Language:
+{language}
 
 Source Code:
 {source_code}
 
-Respond in exactly this format:
+Respond ONLY in this format:
 
 Bugs:
 ...
 
-Code Smells:
+Best Practices:
 ...
 
 Security Issues:
 ...
 
 Performance Suggestions:
+...
+
+Readability:
 ...
 """
 

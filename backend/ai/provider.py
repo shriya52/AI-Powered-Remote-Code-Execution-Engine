@@ -3,6 +3,7 @@ import os
 from backend.ai.prompts import (
     ERROR_EXPLAINER_PROMPT
 )
+from backend.ai.prompts import CODE_REVIEW_PROMPT
 
 
 class AIProvider:
@@ -14,6 +15,22 @@ class AIProvider:
         error
     ):
         raise NotImplementedError
+    
+    def review_code(
+        self,
+        code,
+        language
+    ):
+
+        prompt = CODE_REVIEW_PROMPT.format(
+            source_code=code,
+            language=language
+        )
+
+        return {
+            "available": False,
+            "message": "AI provider not connected yet."
+        }
 
 
 class OpenAIProvider(AIProvider):
@@ -33,8 +50,8 @@ class OpenAIProvider(AIProvider):
 
         return {
             "available": False,
-            "message": "AI provider not connected yet.",
-            "prompt": prompt
+            "message": "AI analysis unavailable.",
+            "reason": "No AI provider configured."
         }
 
 
