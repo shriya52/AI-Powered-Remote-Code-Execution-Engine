@@ -22,9 +22,8 @@ for attempt in range(10):
             DATABASE_URL
         )
 
-        connection = engine.connect()
-
-        connection.close()
+        with engine.connect():
+            pass
 
         print("Database connected.")
 

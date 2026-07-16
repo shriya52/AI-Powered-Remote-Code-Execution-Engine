@@ -1,8 +1,11 @@
+
+
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.orm import relationship
 
-from sqlalchemy import (Column, Integer, String, ForeignKey,Text)
+from sqlalchemy import (Column, DateTime, Integer, String, ForeignKey,Text)
 
+from datetime import datetime
 
 
 Base = declarative_base()
@@ -41,7 +44,7 @@ class User(Base):
     )
 
 class Job(Base):
-    __tablename__="jobs" 
+    __tablename__ = "jobs" 
     id = Column(Integer, primary_key=True)
 
     user_id = Column(Integer, ForeignKey('users.id'))
@@ -79,7 +82,10 @@ class Execution(Base):
 
     status = Column(String(30))
 
-    created_at = Column(String(50))
+    created_at = Column(
+        DateTime,
+        default=datetime.utcnow
+    )
 
     job = relationship(
         "Job",

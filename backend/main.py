@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, Request
+from fastapi import FastAPI, Depends, HTTPException, Request
 from pydantic import BaseModel,Field
 from backend.database import get_db
 from slowapi import Limiter
@@ -26,8 +26,6 @@ from backend.auth import (
     verify_token
 )
 from fastapi import Header
-from backend.models import Base
-from backend.database import engine
 from backend.ai.provider import get_ai_provider
 from datetime import datetime
 
@@ -49,7 +47,6 @@ limiter = Limiter(key_func=get_remote_address)
 @app.on_event("startup")
 def startup_cleanup():
 
-    Base.metadata.create_all(bind=engine)
 
     removed = cleanup_temp_files()
 
@@ -191,6 +188,16 @@ def register(
     db=Depends(get_db)
 ):
 
+    existing = db.query(User).filter(
+        (User.username == user.username) |
+        (User.email == user.email)
+    ).first()
+
+    if existing:
+        raise HTTPException(
+            status_code=400,
+            detail="Username or email already exists"
+        )
 
     hashed = hash_password(
         user.password
@@ -203,9 +210,7 @@ def register(
     )
 
     db.add(new_user)
-
     db.commit()
-
     db.refresh(new_user)
 
     return {
@@ -230,20 +235,26 @@ def login(
         User.username == credentials.username
     ).first()
 
+    
     if not user:
 
-        return {
-            "error": "Invalid username or password"
-        }
+        raise HTTPException(
+        status_code=401,
+        detail="Invalid username or password"
+    )
 
-    if not verify_password(
+
+    result = verify_password(
         credentials.password,
         user.hashed_password
-    ):
+    )
 
-        return {
-            "error": "Invalid username or password"
-        }
+    if not result:
+
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid username or password"
+        )
 
     token = create_access_token(
         {
@@ -255,7 +266,6 @@ def login(
         "access_token": token,
         "token_type": "bearer"
     }
-
 @app.post("/logout")
 def logout():
 

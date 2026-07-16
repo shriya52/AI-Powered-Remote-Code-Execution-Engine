@@ -2,6 +2,7 @@ import subprocess
 import tempfile
 import os
 import time
+import sys
 
 
 MAX_STDIN_SIZE = 1024 * 1024
@@ -51,7 +52,10 @@ def execute_python(code, stdin_data=""):
         start = time.perf_counter()
 
         result = subprocess.run(
-            ["python", filename],
+            [
+                sys.executable,
+                filename
+            ],
             input=stdin_data,
             capture_output=True,
             text=True,
