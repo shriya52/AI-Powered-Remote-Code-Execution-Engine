@@ -1,24 +1,40 @@
 import os
 
+from backend.ai.prompts import (
+    ERROR_EXPLAINER_PROMPT
+)
+
 
 class AIProvider:
 
-    def analyze_code(
+    def explain_error(
         self,
-        code: str
+        code,
+        language,
+        error
     ):
         raise NotImplementedError
 
 
 class OpenAIProvider(AIProvider):
 
-    def analyze_code(
+    def explain_error(
         self,
-        code: str
+        code,
+        language,
+        error
     ):
 
+        prompt = ERROR_EXPLAINER_PROMPT.format(
+            source_code=code,
+            language=language,
+            error_output=error
+        )
+
         return {
-            "message": "OpenAI integration coming soon."
+            "available": False,
+            "message": "AI provider not connected yet.",
+            "prompt": prompt
         }
 
 

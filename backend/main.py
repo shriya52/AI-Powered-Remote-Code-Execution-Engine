@@ -24,6 +24,7 @@ from backend.auth import (
 from fastapi import Header
 from backend.models import Base
 from backend.database import engine
+from backend.ai.provider import get_ai_provider
 
 
 
@@ -163,6 +164,14 @@ class LoginRequest(BaseModel):
     username: str
 
     password: str
+
+class AIExplainRequest(BaseModel):
+
+    code: str
+
+    language: str
+
+    error: str
 
 @app.post("/register")
 def register(
@@ -309,30 +318,54 @@ def history(
         "history": history
     }
 
+@app.post("/ai/explain-error")
+def explain_error(
+    request: AIExplainRequest
+):
+
+    ai = get_ai_provider()
+
+    return ai.explain_error(
+        request.code,
+        request.language,
+        request.error
+    )
+
+
+    
 @app.post("/execute")
 def execute(request: ExecuteRequest):
 
-    return execute_python(
-        request.code,
-        request.stdin
-    )
-    
-@app.post("/execute-js")
-def execute_js(request: ExecuteRequest):
-
-    return execute_javascript(
+    result = execute_python(
         request.code,
         request.stdin
     )
 
-@app.post("/cleanup")
-def cleanup():
+    ai_analysis = None
 
-    removed = cleanup_temp_files()
+    if result.get("stderr"):
 
-    return {
-        "removed_files": removed
-    }
+        try:
+
+            ai = get_ai_provider()
+
+            ai_analysis = ai.explain_error(
+                request.code,
+                "Python",
+                result["stderr"]
+            )
+
+        except Exception:
+
+            ai_analysis = {
+                "available": False,
+                "message": "AI analysis unavailable.",
+                "reason": "An error occurred while analyzing the error."
+            }
+
+    result["ai_analysis"] = ai_analysis
+
+    return result
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
