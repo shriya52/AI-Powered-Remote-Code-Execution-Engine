@@ -69,9 +69,17 @@ class Execution(Base):
 
     container_id = Column(String(100))
 
-    status = Column(String(50))
+    stdout = Column(Text)
 
-    output = Column(Text)
+    stderr = Column(Text)
+
+    runtime = Column(String(50))
+
+    exit_code = Column(Integer)
+
+    status = Column(String(30))
+
+    created_at = Column(String(50))
 
     job = relationship(
         "Job",

@@ -14,7 +14,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi import WebSocket
 import asyncio
 import redis
-from backend.models import User
+from backend.models import (
+    User,
+    Job,
+    Execution
+)
 from backend.auth import (
     hash_password,
     verify_password,
@@ -25,6 +29,8 @@ from fastapi import Header
 from backend.models import Base
 from backend.database import engine
 from backend.ai.provider import get_ai_provider
+from datetime import datetime
+
 
 
 
@@ -367,9 +373,11 @@ def analyze_complexity(
         request.language
     )
 
-    
 @app.post("/execute")
-def execute(request: ExecuteRequest):
+def execute(
+    request: ExecuteRequest,
+    db=Depends(get_db)
+):
 
     result = execute_python(
         request.code,
@@ -398,6 +406,30 @@ def execute(request: ExecuteRequest):
             }
 
     result["ai_analysis"] = ai_analysis
+
+    job = Job(
+        user_id=1,
+        language="Python",
+        source_code=request.code
+    )
+
+    db.add(job)
+    db.commit()
+    db.refresh(job)
+
+    execution = Execution(
+        job_id=job.id,
+        container_id="local",
+        stdout=result["stdout"],
+        stderr=result["stderr"],
+        runtime=str(result["runtime"]),
+        exit_code=result["exit_code"],
+        status=result["status"],
+        created_at=datetime.utcnow().isoformat()
+    )
+
+    db.add(execution)
+    db.commit()
 
     return result
 

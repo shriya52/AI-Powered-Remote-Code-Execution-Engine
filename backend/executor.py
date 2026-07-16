@@ -1,6 +1,7 @@
 import subprocess
 import tempfile
 import os
+import time
 
 
 MAX_STDIN_SIZE = 1024 * 1024
@@ -29,13 +30,15 @@ def execute_python(code, stdin_data=""):
         return {
             "stdout": "",
             "stderr": "Input exceeds 1 MB limit",
-            "returncode": -1
+            "runtime": 0,
+            "exit_code": -1,
+            "status": "rejected"
         }
 
     with tempfile.NamedTemporaryFile(
         delete=False,
         prefix="executor_",
-        suffix=".js",
+        suffix=".py",
         mode="w"
     ) as temp:
 
@@ -45,12 +48,19 @@ def execute_python(code, stdin_data=""):
 
     try:
 
+        start = time.perf_counter()
+
         result = subprocess.run(
             ["python", filename],
             input=stdin_data,
             capture_output=True,
             text=True,
             timeout=5
+        )
+
+        runtime = round(
+            time.perf_counter() - start,
+            4
         )
 
         stdout, stdout_truncated = truncate_output(
@@ -74,7 +84,13 @@ def execute_python(code, stdin_data=""):
         return {
             "stdout": stdout,
             "stderr": stderr,
-            "returncode": result.returncode,
+            "runtime": runtime,
+            "exit_code": result.returncode,
+            "status": (
+                "completed"
+                if result.returncode == 0
+                else "failed"
+            ),
             "stdout_truncated": stdout_truncated,
             "stderr_truncated": stderr_truncated
         }
@@ -84,7 +100,9 @@ def execute_python(code, stdin_data=""):
         return {
             "stdout": "",
             "stderr": "Execution Timed Out",
-            "returncode": -1
+            "runtime": 5,
+            "exit_code": -1,
+            "status": "timeout"
         }
 
     finally:
@@ -99,7 +117,9 @@ def execute_javascript(code, stdin_data=""):
         return {
             "stdout": "",
             "stderr": "Input exceeds 1 MB limit",
-            "returncode": -1
+            "runtime": 0,
+            "exit_code": -1,
+            "status": "rejected"
         }
 
     with tempfile.NamedTemporaryFile(
@@ -115,12 +135,19 @@ def execute_javascript(code, stdin_data=""):
 
     try:
 
+        start = time.perf_counter()
+
         result = subprocess.run(
             ["node", filename],
             input=stdin_data,
             capture_output=True,
             text=True,
             timeout=5
+        )
+
+        runtime = round(
+            time.perf_counter() - start,
+            4
         )
 
         stdout, stdout_truncated = truncate_output(
@@ -144,7 +171,13 @@ def execute_javascript(code, stdin_data=""):
         return {
             "stdout": stdout,
             "stderr": stderr,
-            "returncode": result.returncode,
+            "runtime": runtime,
+            "exit_code": result.returncode,
+            "status": (
+                "completed"
+                if result.returncode == 0
+                else "failed"
+            ),
             "stdout_truncated": stdout_truncated,
             "stderr_truncated": stderr_truncated
         }
@@ -154,7 +187,9 @@ def execute_javascript(code, stdin_data=""):
         return {
             "stdout": "",
             "stderr": "Execution Timed Out",
-            "returncode": -1
+            "runtime": 5,
+            "exit_code": -1,
+            "status": "timeout"
         }
 
     finally:
