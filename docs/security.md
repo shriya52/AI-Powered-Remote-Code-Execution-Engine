@@ -57,3 +57,43 @@ Potential future additions:
 * gVisor
 * Firecracker microVMs
 * Additional syscall filtering
+
+
+# AI Privacy Layer
+
+## AI Provider
+
+The platform uses an AI provider abstraction layer.
+
+Current provider:
+- OpenAI
+
+Future providers can be added without changing the rest of the application.
+
+Examples:
+- Anthropic
+- Ollama
+- Local LLMs
+
+---
+
+## Privacy Protection
+
+Before any source code is sent to an AI model, it passes through a sanitization layer.
+
+The sanitizer currently removes:
+
+- API Keys
+- Email Addresses
+- Source Code Comments
+
+This helps prevent accidental disclosure of sensitive information.
+
+Future improvements:
+
+- JWT Token Removal
+- Database URL Removal
+- AWS Key Detection
+- GitHub Token Detection
+- Password Detection
+- Secret Scanning
