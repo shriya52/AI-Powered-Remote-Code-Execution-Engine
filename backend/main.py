@@ -208,6 +208,12 @@ def register(
         "email": new_user.email
     }
 
+class AIComplexityRequest(BaseModel):
+
+    code: str
+
+    language: str
+
 @app.post("/login")
 def login(
     credentials: LoginRequest,
@@ -345,6 +351,18 @@ def review_code(
     ai = get_ai_provider()
 
     return ai.review_code(
+        request.code,
+        request.language
+    )
+
+@app.post("/ai/complexity")
+def analyze_complexity(
+    request: AIComplexityRequest
+):
+
+    ai = get_ai_provider()
+
+    return ai.analyze_complexity(
         request.code,
         request.language
     )

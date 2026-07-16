@@ -31,6 +31,17 @@ class AIProvider:
             "available": False,
             "message": "AI provider not connected yet."
         }
+    
+    def analyze_complexity(
+        self,
+        code,
+        language
+    ):
+
+        return {
+            "available": False,
+            "message": "AI provider not connected yet."
+        }
 
 
 class OpenAIProvider(AIProvider):
